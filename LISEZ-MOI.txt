@@ -1,0 +1,60 @@
+PORTFOLIO ETHAN LAGNEAU — DEPLOIEMENT GITHUB PAGES
+===================================================
+
+CONTENU
+- index.html                 Accueil animé
+- projets.html               Parcours, stages, expériences, projet de cours
+- contact.html               Formulaire compatible avec le TP n8n
+- cv.html                    Page CV et lien de téléchargement
+- style.css                  Style vert forêt, sauge et crème + responsive
+- script.js                  Animations, menu mobile et futur envoi vers n8n
+- cv-public-ethan-lagneau.pdf   CV public, sans coordonnées personnelles
+- images/                    Portrait du CV + illustrations et favicon
+
+ETAPE 1 — EXTRAIRE LE ZIP SUR TON ORDINATEUR
+- Clic droit sur le fichier ZIP > Extraire tout (Windows), ou double-clic (Mac).
+- Ouvre le dossier extrait. Tu dois voir index.html, projets.html,
+  contact.html, cv.html, style.css, script.js, le PDF et le dossier images.
+
+ETAPE 2 — IMPORTER LES FICHIERS SUR GITHUB
+- Ouvre ton dépôt : https://github.com/ethan-lagn/ethan-lagn.github.io
+- Clique sur Add file > Upload files.
+- IMPORTANT : ne dépose PAS le fichier .zip tel quel.
+- Dépose directement tout le CONTENU du dossier extrait dans la zone
+  d'import (les 4 HTML + CSS + JS + PDF + dossier images).
+- Vérifie que le dossier images contient bien photo-ethan.jpg et les SVG.
+- En bas, clique sur Commit changes.
+
+ETAPE 3 — ACTIVER LE SITE
+- Dépôt > Settings > Pages.
+- Build and deployment > Source : Deploy from a branch.
+- Branch : main (ou principal si tu as renommé la branche), dossier /(root).
+- Clique Save si nécessaire.
+- Ouvre l'adresse : https://ethan-lagn.github.io
+- Vérifie les 4 pages et la photo. Si 404, attendre le déploiement GitHub
+  Actions/Pages et vérifier la branche choisie.
+
+ETAPE 4 — QUAND LE WORKFLOW N8N SERA PRET
+- Ouvre script.js dans GitHub > icône crayon (Edit file).
+- Repère : const WEBHOOK_URL = 'REMPLACER_PAR_URL_PRODUCTION';
+- Remplace UNIQUEMENT REMPLACER_PAR_URL_PRODUCTION par la Production URL
+  du nœud Webhook n8n de ton workflow "TP Portfolio – Page de contact".
+- Dans n8n, le Webhook POST doit avoir le path "contact-portfolio".
+- Allowed Origins doit autoriser https://ethan-lagn.github.io
+  (adapter si l'identifiant GitHub du site est différent).
+- Les six champs envoyés sont : nom, email, organisation, message,
+  date_souhaitee, heure_souhaitee.
+- Le formulaire utilise fetch POST + URLSearchParams.
+- Ne place JAMAIS de clé API, token ou mot de passe dans le site GitHub.
+- N'active le vrai envoi qu'après avoir testé les réponses 200 / 400 et
+  la structure JSON {"ok":true,"reference":"PF-...","message":"..."}.
+
+IMPORTANT
+Le site fonctionne visuellement dès la publication ; le formulaire n'envoie
+rien tant que WEBHOOK_URL n'a pas été remplacé. C'est volontaire.
+Le CV inclus est une nouvelle version publique créée à partir du CV fourni ;
+il omet l'adresse postale, le téléphone et la date de naissance.
+Relis-le avant de le publier. Le portrait est extrait du CV fourni.
+
+Pour ajouter un projet plus tard, modifier projets.html sans toucher aux
+autres pages. Les styles restent centralisés dans style.css.
