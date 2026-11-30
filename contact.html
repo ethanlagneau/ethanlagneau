@@ -1,8 +1,13 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#244535"><meta name="description" content="Contactez Ethan Lagneau pour des demandes de cours, coaching ou recrutement. Formulaire connecté à n8n après configuration.">
+<meta name="theme-color" content="#244535"><meta name="description" content="Contactez Ethan Lagneau pour des demandes de cours, coaching ou recrutement. Formulaire de contact relié à un agent IA n8n.">
 <title>Me contacter — Ethan Lagneau</title><link rel="icon" href="./images/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css"><script src="./script.js" defer></script></head>
+<link rel="stylesheet" href="./style.css">
+<style>
+/* Seul ajustement visuel : le bouton reste inactif pendant l’envoi. */
+#portfolio-contact-form button[type="submit"]:disabled { opacity: .7; cursor: wait; transform: none; }
+</style>
+</head>
 <body><div class="notice-strip"><span class="signal-dot"></span>Portfolio personnel · Ethan Lagneau · ESDHEM / SKEMA</div>
 <header class="site-header"><div class="header-inner">
   <a class="identity" href="./index.html" aria-label="Accueil du portfolio d'Ethan Lagneau"><span class="identity-mark">EL.</span><span><span class="identity-name">ETHAN<br>LAGNEAU</span><span class="identity-tag" style="display:block">ÉCONOMIE · GESTION</span></span></a>
@@ -14,12 +19,12 @@
 <main id="contenu"><section class="page-hero"><div class="container"><div class="eyebrow eyebrow--light">Cours / Coaching / Recrutement</div><h1 class="display">PARLONS<br><em>ENSEMBLE.</em></h1><p>Une question, un thème à découvrir, un projet étudiant ou une opportunité professionnelle ? Utilisez ce formulaire pour prendre contact.</p></div></section>
 <section class="section section--cream"><div class="container contact-grid">
  <aside class="contact-side"><div class="eyebrow">Pourquoi me contacter ?</div><h2>Un échange<br>commence ici.</h2>
- <p class="section-lead">Les demandes pourront être analysées par un agent IA n8n développé dans le cadre de mon cours d'informatique. Pour le coaching, il pourra vérifier et réserver un créneau de 30 minutes.</p>
+ <p class="section-lead">Les demandes sont analysées par un agent IA n8n développé dans le cadre de mon cours d'informatique. Pour le coaching, il peut vérifier et réserver un créneau de 30 minutes, sous réserve de disponibilité.</p>
  <div class="reasons"><div class="reason"><span class="reason-n">01</span><div><h3>Cours &amp; soutien</h3><p>Pour découvrir un domaine de mes compétences, par exemple la bureautique ou les bases du HTML/CSS.</p></div></div>
  <div class="reason"><span class="reason-n">02</span><div><h3>Coaching personnalisé</h3><p>Pour échanger autour d'un projet étudiant ou d'un accompagnement dans un domaine que je connais.</p></div></div>
  <div class="reason"><span class="reason-n">03</span><div><h3>Offres professionnelles</h3><p>Pour une prise de contact liée à une opportunité de recrutement en CDD ou CDI.</p></div></div></div>
  </aside>
- <div class="form-card"><span class="form-badge">FORMULAIRE EN PRÉPARATION · n8n NON CONNECTÉ</span><h2>Votre demande.</h2><p>Les six champs ci-dessous respectent la structure du TP. Le formulaire ne transmettra pas de message tant que le Webhook n8n n'aura pas été configuré.</p>
+ <div class="form-card"><span class="form-badge">FORMULAIRE ACTIF · SUIVI AUTOMATISÉ</span><h2>Votre demande.</h2><p>Complétez les champs ci-dessous et envoyez votre demande. Une confirmation et une référence de suivi seront affichées lorsque n8n aura enregistré votre message.</p>
  <form id="portfolio-contact-form">
   <div class="field"><label for="nom">Nom et prénom *</label><input id="nom" name="nom" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Camille Martin" required></div>
   <div class="field"><label for="email">Adresse e-mail *</label><input id="email" name="email" type="email" autocomplete="email" placeholder="camille@exemple.fr" required></div>
@@ -28,7 +33,7 @@
   <div class="fieldrow"><div class="field"><label for="date_souhaitee">Date souhaitée</label><input id="date_souhaitee" name="date_souhaitee" type="date"></div>
   <div class="field"><label for="heure_souhaitee">Heure souhaitée</label><select id="heure_souhaitee" name="heure_souhaitee"><option value="">Pas de préférence</option><option value="09:00">09:00</option><option value="12:30">12:30</option><option value="17:00">17:00</option><option value="18:00">18:00</option></select></div></div>
   <p class="field-help">La date et l'heure servent uniquement aux demandes de coaching. La prise de rendez-vous sera confirmée après validation humaine.</p>
-  <button class="btn btn--green" type="submit" style="width:100%">Envoyer ma demande <span class="arrow">↗</span></button>
+  <button class="btn btn--green" type="submit" style="width:100%"><span class="submit-label">Envoyer ma demande</span> <span class="arrow">↗</span></button>
   <div class="form-response" id="form-response" aria-live="polite"></div>
  </form></div>
 </div></section></main>
@@ -37,4 +42,109 @@
  <nav class="footer-links" aria-label="Liens de pied de page"><a href="./index.html">Accueil</a><a href="./projets.html">Mes projets</a><a href="./contact.html">Contact</a><a href="./cv.html">CV</a></nav>
  <small>Étudiant en L2 Économie-Gestion<br>ESDHEM / SKEMA · Lille</small>
 </div></footer>
+
+<script>
+'use strict';
+
+// La page contact possède son JavaScript intégré, comme demandé pour le TP.
+// Aucune clé API ni aucun secret n'est nécessaire dans une page GitHub Pages.
+const WEBHOOK_URL = 'https://davidethanhenricosta.app.n8n.cloud/webhook/contact-portfolio';
+
+(function () {
+  // Menu mobile : mêmes classes et même comportement que sur les autres pages.
+  const menuButton = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.site-nav');
+  if (menuButton && nav) {
+    menuButton.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+      menuButton.textContent = isOpen ? 'Fermer ✕' : 'Menu ☰';
+    });
+  }
+
+  // On empêche la sélection d'une date de coaching passée.
+  const dateField = document.querySelector('input[name="date_souhaitee"]');
+  if (dateField) {
+    const now = new Date();
+    const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10);
+    dateField.min = localDate;
+  }
+
+  const form = document.getElementById('portfolio-contact-form');
+  if (!form) return;
+
+  const submitButton = form.querySelector('button[type="submit"]');
+  const submitLabel = submitButton.querySelector('.submit-label');
+  const responseBox = document.getElementById('form-response');
+  const originalLabel = submitLabel.textContent;
+  const fields = [
+    'nom', 'email', 'organisation', 'message', 'date_souhaitee', 'heure_souhaitee'
+  ];
+
+  // Utiliser textContent évite d'interpréter comme du HTML les textes reçus.
+  function displayResponse(message, isError) {
+    responseBox.textContent = message;
+    responseBox.classList.add('visible');
+    responseBox.classList.toggle('error', isError);
+    responseBox.setAttribute('role', isError ? 'alert' : 'status');
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    responseBox.textContent = '';
+    responseBox.classList.remove('visible', 'error');
+
+    // Les six clés sont toujours envoyées, même pour les champs facultatifs vides.
+    const values = new FormData(form);
+    const body = new URLSearchParams();
+    fields.forEach(name => body.append(name, String(values.get(name) ?? '')));
+
+    submitButton.disabled = true;
+    submitButton.setAttribute('aria-busy', 'true');
+    submitLabel.textContent = 'Envoi en cours…';
+
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        body: body
+        // Aucun en-tête personnalisé et aucun mode « no-cors ».
+      });
+
+      // Même en cas d'erreur 400, n8n peut renvoyer du JSON avec un message.
+      let result = {};
+      try {
+        result = await response.json();
+      } catch (_) {
+        // Réponse absente ou non JSON : on n'annonce jamais de succès.
+      }
+
+      if (
+        response.status === 200 &&
+        result && result.ok === true &&
+        typeof result.reference === 'string' &&
+        result.reference.trim() !== ''
+      ) {
+        const message = (typeof result.message === 'string' && result.message.trim())
+          ? result.message : 'Votre demande a bien été enregistrée.';
+        displayResponse(message + ' Référence : ' + result.reference, false);
+        form.reset();
+      } else if (response.status === 400) {
+        const message = (result && typeof result.message === 'string' && result.message.trim())
+          ? result.message : 'Votre demande contient des informations invalides.';
+        displayResponse(message, true);
+      } else {
+        displayResponse('Impossible de confirmer la réception de votre demande. Veuillez réessayer.', true);
+      }
+    } catch (error) {
+      displayResponse('Impossible de joindre le formulaire. Vérifiez votre connexion et réessayez.', true);
+    } finally {
+      submitButton.disabled = false;
+      submitButton.removeAttribute('aria-busy');
+      submitLabel.textContent = originalLabel;
+    }
+  });
+})();
+</script>
 </body></html>
